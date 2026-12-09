@@ -50,23 +50,49 @@ class _CategoryScreenState extends State<CategoryScreen> {
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: GridView.builder(
+              padding: const EdgeInsets.all(16),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.95,
+              ),
               itemCount: tools.length,
               itemBuilder: (_, idx) {
                 final tool = tools[idx];
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  decoration: BoxDecoration(
-                    color: cs.surface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.6)),
-                  ),
-                  child: ListTile(
-                    title: Text(tool.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
-                    subtitle: Text(tool.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
-                    trailing: Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
+                return Material(
+                  color: cs.surface,
+                  borderRadius: BorderRadius.circular(16),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
                     onTap: () => widget.onOpenTool(tool),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.65)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: widget.category.color.withValues(alpha: 0.13),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(widget.category.icon, color: widget.category.color, size: 20),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(tool.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                          const SizedBox(height: 6),
+                          Expanded(
+                            child: Text(tool.description, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant)),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 );
               },

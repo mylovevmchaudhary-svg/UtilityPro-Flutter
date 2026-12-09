@@ -28,8 +28,12 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
+  String _selectedCat = 'all';
   String _searchQuery = '';
   final TextEditingController _searchCtrl = TextEditingController();
+
+  CategoryMeta _metaFor(String catId) =>
+      categoryMetas.where((c) => c.id == catId).firstOrNull ?? categoryMetas.first;
 
   void _openTool(ToolDefinition tool) {
     widget.onRecordUsage(tool.id);
@@ -56,14 +60,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _quickSearch(String query) {
-    _searchCtrl.text = query;
-    setState(() {
-      _searchQuery = query;
-      _tab = 2;
-    });
-  }
-
   @override
   void dispose() {
     _searchCtrl.dispose();
@@ -83,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: cs.primary,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.apps_rounded, color: Colors.white, size: 18),
+              child: const Icon(Icons.grid_view_rounded, color: Colors.white, size: 18),
             ),
             const SizedBox(width: 10),
             const Text('UtilityPro', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 19)),
@@ -98,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              '${allTools.length}+ Tools',
+              '${allTools.length} Tools',
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: cs.onPrimaryContainer),
             ),
           ),
@@ -113,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
         index: _tab,
         children: [
           _buildHomeBody(cs),
-          _buildCategoryInline(categoryMetas.first),
+          _buildCategoriesGrid(cs),
           _buildSearchBody(cs),
           _buildFavoritesBody(cs),
         ],
@@ -122,8 +118,8 @@ class _HomeScreenState extends State<HomeScreen> {
         selectedIndex: _tab,
         onDestinationSelected: (idx) => setState(() => _tab = idx),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'Trending'),
+          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Tools'),
+          NavigationDestination(icon: Icon(Icons.category_outlined), selectedIcon: Icon(Icons.category), label: 'Categories'),
           NavigationDestination(icon: Icon(Icons.search), label: 'Search'),
           NavigationDestination(icon: Icon(Icons.bookmark_outline), selectedIcon: Icon(Icons.bookmark), label: 'Saved'),
         ],
@@ -132,145 +128,142 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildHomeBody(ColorScheme cs) {
-    final recents = widget.recentIds
-        .map((id) => allTools.where((t) => t.id == id).firstOrNull)
-        .whereType<ToolDefinition>()
-        .take(4)
-        .toList();
+    final filtered = _selectedCat == 'all'
+        ? allTools
+        : allTools.where((t) => t.category == _selectedCat).toList();
 
-    const quickChips = ['Percentage', 'BMI', 'Age', 'EMI', 'Quadratic', 'Word', 'JSON', 'Unit'];
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-      children: [
-        TextField(
-          readOnly: true,
-          onTap: () => setState(() => _tab = 2),
-          decoration: InputDecoration(
-            hintText: 'Search ${allTools.length}+ tools (e.g. Percentage, BMI, Age)...',
-            prefixIcon: const Icon(Icons.search),
-            filled: true,
-            fillColor: cs.surface,
-            contentPadding: const EdgeInsets.symmetric(vertical: 14),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: cs.outlineVariant),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.7)),
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: TextField(
+              readOnly: true,
+              onTap: () => setState(() => _tab = 2),
+              decoration: InputDecoration(
+                hintText: 'Search ${allTools.length} tools (CGPA, BMI, EMI, Unit...)',
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                fillColor: cs.surface,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cs.outlineVariant)),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.7))),
+              ),
             ),
           ),
         ),
-        const SizedBox(height: 16),
-        Text(
-          'Quick Access for Students & Daily Use',
-          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: cs.onSurfaceVariant),
-        ),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: 38,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: quickChips.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 8),
-            itemBuilder: (_, idx) => ActionChip(
-              label: Text(quickChips[idx], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-              onPressed: () => _quickSearch(quickChips[idx]),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            ),
-          ),
-        ),
-        if (recents.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          const Text('Recently Used', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          ...recents.map((t) => _toolTile(t, cs)),
-        ],
-        const SizedBox(height: 22),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text('All Categories', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-            Text('${categoryMetas.length} categories', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
-          ],
-        ),
-        const SizedBox(height: 12),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 1.5,
-          ),
-          itemCount: categoryMetas.length,
-          itemBuilder: (_, idx) {
-            final cat = categoryMetas[idx];
-            final count = allTools.where((t) => t.category == cat.id).length;
-            return Material(
-              color: cs.surface,
-              borderRadius: BorderRadius.circular(14),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => _openCategory(cat),
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.6)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: cat.color.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Icon(cat.icon, color: cat.color, size: 20),
-                          ),
-                          Text('$count', style: TextStyle(fontWeight: FontWeight.w700, color: cs.onSurfaceVariant, fontSize: 13)),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(cat.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                          Text(cat.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant)),
-                        ],
-                      ),
-                    ],
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: FilterChip(
+                    label: Text('All (${allTools.length})'),
+                    selected: _selectedCat == 'all',
+                    onSelected: (_) => setState(() => _selectedCat = 'all'),
                   ),
                 ),
-              ),
-            );
-          },
+                ...categoryMetas.where((c) => allTools.any((t) => t.category == c.id)).map((c) {
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: FilterChip(
+                      avatar: Icon(c.icon, size: 16, color: c.color),
+                      label: Text(c.name),
+                      selected: _selectedCat == c.id,
+                      onSelected: (_) => setState(() => _selectedCat = c.id),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.all(16),
+          sliver: SliverGrid(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 0.92,
+            ),
+            delegate: SliverChildBuilderDelegate(
+              (context, idx) => _buildToolCard(filtered[idx], cs),
+              childCount: filtered.length,
+            ),
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildCategoryInline(CategoryMeta cat) {
-    final tools = allTools.where((t) => t.category == cat.id).toList();
-    final cs = Theme.of(context).colorScheme;
-    return ListView.builder(
+  Widget _buildCategoriesGrid(ColorScheme cs) {
+    final activeCats = categoryMetas.where((c) => allTools.any((t) => t.category == c.id)).toList();
+    return GridView.builder(
       padding: const EdgeInsets.all(16),
-      itemCount: tools.length + 1,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 1.35,
+      ),
+      itemCount: activeCats.length,
       itemBuilder: (_, idx) {
-        if (idx == 0) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text('${cat.name} (${tools.length})', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          );
-        }
-        return _toolTile(tools[idx - 1], cs);
+        final cat = activeCats[idx];
+        final count = allTools.where((t) => t.category == cat.id).length;
+        return Material(
+          color: cs.surface,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () => _openCategory(cat),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.6)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(9),
+                        decoration: BoxDecoration(
+                          color: cat.color.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(cat.icon, color: cat.color, size: 22),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: cs.surfaceContainerHighest,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text('$count', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                      ),
+                    ],
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(cat.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+                      Text(cat.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
       },
     );
   }
@@ -278,7 +271,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildSearchBody(ColorScheme cs) {
     final q = _searchQuery.trim().toLowerCase();
     final matches = q.isEmpty
-        ? allTools.take(30).toList()
+        ? allTools
         : allTools.where((t) => t.name.toLowerCase().contains(q) || t.description.toLowerCase().contains(q) || t.category.toLowerCase().contains(q)).toList();
 
     return Column(
@@ -289,7 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
             controller: _searchCtrl,
             onChanged: (v) => setState(() => _searchQuery = v),
             decoration: InputDecoration(
-              hintText: 'Search ${allTools.length}+ tools...',
+              hintText: 'Search ${allTools.length} tools...',
               prefixIcon: const Icon(Icons.search),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
@@ -306,21 +299,17 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              q.isEmpty ? 'Popular tools' : '${matches.length} tools found',
-              style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant),
-            ),
-          ),
-        ),
         Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: GridView.builder(
+            padding: const EdgeInsets.all(16),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 0.92,
+            ),
             itemCount: matches.length,
-            itemBuilder: (_, idx) => _toolTile(matches[idx], cs),
+            itemBuilder: (_, idx) => _buildToolCard(matches[idx], cs),
           ),
         ),
       ],
@@ -338,31 +327,100 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 12),
             const Text('No saved tools yet', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
-            Text('Tap the bookmark icon on any tool to save it.', style: TextStyle(color: cs.onSurfaceVariant)),
+            Text('Tap the bookmark icon on any card to save it.', style: TextStyle(color: cs.onSurfaceVariant)),
           ],
         ),
       );
     }
-    return ListView.builder(
+    return GridView.builder(
       padding: const EdgeInsets.all(16),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 0.92,
+      ),
       itemCount: favs.length,
-      itemBuilder: (_, idx) => _toolTile(favs[idx], cs),
+      itemBuilder: (_, idx) => _buildToolCard(favs[idx], cs),
     );
   }
 
-  Widget _toolTile(ToolDefinition tool, ColorScheme cs) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: cs.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.6)),
-      ),
-      child: ListTile(
-        title: Text(tool.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
-        subtitle: Text(tool.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
-        trailing: Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
+  Widget _buildToolCard(ToolDefinition tool, ColorScheme cs) {
+    final meta = _metaFor(tool.category);
+    final isFav = widget.favorites.contains(tool.id);
+    return Material(
+      color: cs.surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
         onTap: () => _openTool(tool),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.65)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: meta.color.withValues(alpha: 0.13),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(meta.icon, color: meta.color, size: 20),
+                  ),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () => widget.onToggleFavorite(tool.id),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Icon(
+                        isFav ? Icons.bookmark : Icons.bookmark_outline,
+                        size: 20,
+                        color: isFav ? cs.primary : cs.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                tool.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, height: 1.25),
+              ),
+              const SizedBox(height: 5),
+              Expanded(
+                child: Text(
+                  tool.description,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant, height: 1.3),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: meta.color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  meta.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: meta.color),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
