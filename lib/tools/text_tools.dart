@@ -83,7 +83,7 @@ final List<ToolDefinition> textTools = [
     return c == c.split('').reversed.join() ? '✅ YES — Palindrome!' : '❌ NO — Not a palindrome.';
   }),
   _tx('tx-bin-enc', 'Text to Binary (8-bit ASCII)', 'Convert text to binary representation.', (s) =>
-      utf8.encode(s).map((b) => b.toRadixString(2).padStart(8, '0')).join(' ')),
+      utf8.encode(s).map((b) => b.toRadixString(2).padLeft(8, '0')).join(' ')),
   _tx('tx-bin-dec', 'Binary to Text', 'Decode 8-bit binary back to text.', (s) {
     final clean = s.replaceAll(RegExp(r'[^01]'), '');
     final bytes = <int>[];

@@ -8,7 +8,7 @@ final List<ToolDefinition> trendingAndMoreTools = [
     description: 'Estimate Gemini, GPT-4o & Claude tokens and API cost.',
     inputs: const [
       ToolInput(id: 'txt', label: 'Prompt / Context', type: ToolInputType.multiline, required: true),
-      ToolInput(id: 'rate', label: 'Model ($/1M Input Tokens)', type: ToolInputType.dropdown, options: ['0.15 Gemini Flash','1.25 Gemini Pro','2.50 GPT-4o','3.00 Claude Sonnet'], defaultValue: '0.15 Gemini Flash'),
+      ToolInput(id: 'rate', label: 'Model (\$/1M Input Tokens)', type: ToolInputType.dropdown, options: ['0.15 Gemini Flash','1.25 Gemini Pro','2.50 GPT-4o','3.00 Claude Sonnet'], defaultValue: '0.15 Gemini Flash'),
     ],
     run: (i) {
       final t = i['txt'] as String;
@@ -73,7 +73,7 @@ final List<ToolDefinition> trendingAndMoreTools = [
     description: 'Calculate Monthly Recurring Revenue, ARR, and Customer LTV.',
     inputs: const [
       ToolInput(id: 'cust', label: 'Active Customers', type: ToolInputType.number, defaultValue: '200', required: true),
-      ToolInput(id: 'arpu', label: 'Monthly Price ($)', type: ToolInputType.number, defaultValue: '29', required: true),
+      ToolInput(id: 'arpu', label: 'Monthly Price (\$)', type: ToolInputType.number, defaultValue: '29', required: true),
       ToolInput(id: 'churn', label: 'Monthly Churn (%)', type: ToolInputType.number, defaultValue: '3'),
     ],
     run: (i) {
