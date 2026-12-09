@@ -15,13 +15,13 @@ class UtilityProApp extends StatefulWidget {
 }
 
 class _UtilityProAppState extends State<UtilityProApp> {
-  ThemeMode _themeMode = ThemeMode.dark;
+  ThemeMode _themeMode = ThemeMode.light;
   final Set<String> _favorites = <String>{};
   final List<String> _recentIds = <String>[];
 
   void _toggleTheme() {
     setState(() {
-      _themeMode = _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+      _themeMode = _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
     });
   }
 
@@ -45,7 +45,7 @@ class _UtilityProAppState extends State<UtilityProApp> {
 
   @override
   Widget build(BuildContext context) {
-    const seed = Color(0xFF6366F1);
+    const seed = Color(0xFF4F46E5);
     return MaterialApp(
       title: 'UtilityPro (${allTools.length}+ Tools)',
       debugShowCheckedModeBanner: false,
@@ -53,11 +53,17 @@ class _UtilityProAppState extends State<UtilityProApp> {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.light),
+        scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFFFFFFFF),
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+        ),
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: seed, brightness: Brightness.dark),
-        scaffoldBackgroundColor: const Color(0xFF0F0F1A),
+        scaffoldBackgroundColor: const Color(0xFF0F172A),
       ),
       home: HomeScreen(
         isDark: _themeMode == ThemeMode.dark,

@@ -31,18 +31,20 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${widget.category.name} (${tools.length})'),
+        title: Text('${widget.category.name} (${tools.length})', style: const TextStyle(fontWeight: FontWeight.w700)),
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
             child: TextField(
               onChanged: (v) => setState(() => _filter = v.trim().toLowerCase()),
               decoration: InputDecoration(
                 hintText: 'Filter in ${widget.category.name}...',
-                prefixIcon: const Icon(Icons.filter_list),
+                prefixIcon: const Icon(Icons.search),
                 isDense: true,
+                filled: true,
+                fillColor: cs.surface,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
               ),
             ),
@@ -53,18 +55,17 @@ class _CategoryScreenState extends State<CategoryScreen> {
               itemCount: tools.length,
               itemBuilder: (_, idx) {
                 final tool = tools[idx];
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  elevation: 0,
-                  color: cs.surfaceContainerLow,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.45)),
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  decoration: BoxDecoration(
+                    color: cs.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.6)),
                   ),
                   child: ListTile(
                     title: Text(tool.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
-                    subtitle: Text(tool.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                    subtitle: Text(tool.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
+                    trailing: Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
                     onTap: () => widget.onOpenTool(tool),
                   ),
                 );

@@ -91,7 +91,7 @@ class _ToolRunnerScreenState extends State<ToolRunnerScreen> {
         title: Text(widget.tool.name, overflow: TextOverflow.ellipsis),
         actions: [
           IconButton(
-            icon: Icon(_fav ? Icons.star : Icons.star_outline, color: _fav ? Colors.amber : null),
+            icon: Icon(_fav ? Icons.bookmark : Icons.bookmark_outline, color: _fav ? cs.primary : null),
             onPressed: () {
               widget.onToggleFavorite();
               setState(() => _fav = !_fav);
